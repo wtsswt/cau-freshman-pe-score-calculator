@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="中国农业大学 2026—2027 秋季身体运动功能课程成绩估算，按课程五部分和体测评分表计算。">
 <title>中国农业大学 · 身体运动功能课程成绩计算器（2026—2027 秋季学期）</title>
 <style>
 /* ============================================================
@@ -120,7 +121,7 @@ input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner
   transition: border-color .15s, color .15s, background .15s;
 }
 .choice label:hover { border-color: var(--brand); color: var(--brand-deep); }
-.choice input { display: none; }
+.choice input { width:1em; height:1em; margin-right:5px; accent-color:var(--brand); }
 .choice label.on { background: var(--brand-soft); border-color: #bcd2ff; color: var(--brand-deep); font-weight: 600; }
 
 /* 结果面板：白底卡片，靠字号与留白突出总分，不做深色块 */
@@ -232,6 +233,24 @@ footer.foot .author { color: var(--ink-2); }
   .bar { background: #eee; }
   .bar > i { background: #333 !important; }
 }
+.records{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;font-size:14px;margin:10px 0 16px}
+.records label,.records button{display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.records [hidden]{display:none}
+#undoSample,#saveNote{color:var(--brand-deep)}
+input[aria-invalid=true]{border-color:#ba341d!important;background:#fff1ef!important}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+@media(max-width:920px){button,.btn,.part-reset,.gender-pills button,select,summary{min-height:44px}}
+@media print{.records{display:none}}
+.miles{overflow:auto}
+#quick{display:none}
+@media screen and (max-width:920px){
+  body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  #quick{position:fixed;display:flex;align-items:center;justify-content:space-between;bottom:0;left:0;right:0;background:var(--surface,#fff);padding:6px 16px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:5}
+  #quick>*{display:flex;align-items:center;min-height:44px;color:var(--brand-deep);font-size:15px;font-weight:600;text-decoration:none;border:none;background:none}
+  #quick [hidden]{display:none}
+  input,select{scroll-margin-block:100px}
+}
+@media print{#quick{display:none}}
 </style>
 </head>
 <body>
@@ -244,11 +263,17 @@ footer.foot .author { color: var(--ink-2); }
   <header>
     <div>
       <h1>中国农业大学 · 身体运动功能课程成绩计算器</h1>
-      <p>2026—2027 学年度秋季学期算分程序（依据课程考核评分标准与《国家学生体质健康标准》2014 修订版，大一大二组；填写内容自动保存在本机浏览器）</p>
+      <p>课堂表现与理论默认满分，考勤默认无扣分。缺项时仅暂计，参考档不覆盖原记录。</p>
       <p class="scope">仅适用《身体运动功能》课程 2026—2027 秋季学期；其他体育课程、其他学期的评分标准不同，不适用本页。</p>
     </div>
   </header>
 
+  <div class="records">
+    <label><input type="checkbox" id="remember" checked> 记住本机成绩</label>
+    <button type="button" class="btn compact" id="erase">清除本机记录</button>
+    <button type="button" class="btn compact" id="undoSample" hidden>示例中 · 恢复原记录</button>
+    <span id="saveNote" role="status"></span>
+  </div>
   <div class="gender-pills" id="genderPills">
     <button data-g="male" class="active" type="button">男</button>
     <button data-g="female" type="button">女</button>
@@ -295,9 +320,9 @@ footer.foot .author { color: var(--ink-2); }
           <div class="bmi-hint" id="bmiHint"></div>
         </div>
         <div class="row">
-          <div class="field"><label for="height">身高（cm）</label><input type="number" id="height" min="120" max="230" step="0.5" placeholder="185"></div>
+          <div class="field"><label for="height">身高（cm）</label><input type="number" id="height" min="120" max="230" step="0.1" placeholder="185"></div>
           <div class="field"><label for="weight">体重（kg）</label><input type="number" id="weight" min="25" max="200" step="0.1" placeholder="80"></div>
-          <div class="field"><label for="vital">肺活量（mL）</label><input type="number" id="vital" min="500" max="9000" step="10" placeholder="4200"></div>
+          <div class="field"><label for="vital">肺活量（mL）</label><input type="number" id="vital" min="500" max="9000" step="1" placeholder="4200"></div>
         </div>
         <div class="row">
           <div class="field"><label for="run50">50 米跑（秒）</label><input type="number" id="run50" min="3" max="30" step="0.1" placeholder="7.2"></div>
@@ -328,8 +353,8 @@ footer.foot .author { color: var(--ink-2); }
               <option value="6">及格（6 分线）</option>
             </select>
           </div>
-          <div class="field"><label>&nbsp;</label><button class="btn" id="fillSpTierBtn" type="button">按此档填入</button></div>
-          <div class="bmi-hint" id="spTierHint"></div>
+          <div class="field"><label>&nbsp;</label><button class="btn" id="fillSpTierBtn" type="button">填入后两项</button></div>
+          <div class="bmi-hint" id="spTierHint"></div><button class="btn" type="button" id="fillEndurance">同时将体测耐力跑改为专项参考时间</button>
         </div>
 
         <p class="desc tight">原地分腿蹲（个 / 每侧）</p>
@@ -341,6 +366,7 @@ footer.foot .author { color: var(--ink-2); }
         <p class="desc tight">第三项（二选一）</p>
         <div class="choice" id="thirdChoice"></div>
         <div id="thirdInput"></div>
+        <p id="womenNote" class="desc" hidden>课程正文写背桥，表头另列单腿臀桥。此处按表 2-3 有分档的俯桥、侧桥估算，以任课教师确认为准。</p>
       </div>
 
       <div class="card">
@@ -356,6 +382,7 @@ footer.foot .author { color: var(--ink-2); }
               <option value="0">未参加</option>
               <option value="2">校内体育比赛（2 分）</option>
               <option value="3">代表学校参加全国/首都高校比赛（3 分）</option>
+              <option value="3.0">北京市大学生体育协会技能等级赛 7 级及以上（3 分）</option>
             </select>
           </div>
         </div>
@@ -364,7 +391,7 @@ footer.foot .author { color: var(--ink-2); }
     </div>
 
     <!-- 结果区 -->
-    <div class="result">
+    <div class="result" id="summary">
       <div class="card">
         <div class="total-box">
           <div class="num"><span id="totalScore">0</span><small> / 100</small></div>
@@ -410,6 +437,7 @@ footer.foot .author { color: var(--ink-2); }
   <details class="card rules">
     <summary>评分细则（依据考核评分标准与《国家学生体质健康标准》2014 修订版整理，大一大二组）</summary>
 
+    <p>依据任课教师发放的《2026—2027 学年度秋季学期身体功能课考核评分标准》和《体测评价》整理。体测采用大一、大二组，专项与考勤按课程文件计分。</p>
     <h3>一、成绩构成</h3>
     <p>体育课学期成绩 = 课程思政评价 15 分（考勤 10 + 课堂表现 5）+ 理论考试 10 分 + 身体综合测试 30 分 + 专项素质测试 30 分（三项各 10 分）+ 课外体育活动 15 分（基础 10 + 自选 5）。旷课一次扣 3 分、病事假一次扣 1 分、迟到一次扣 0.5 分，扣满 10 分者倒扣分；缺课达三分之一及以上者体育课不及格。</p>
 
@@ -502,7 +530,7 @@ footer.foot .author { color: var(--ink-2); }
       </table>
 
       <p class="tt">附加分（各最多 +10）</p>
-      <p>引体向上（男）：超过 19 个后每多 1 个加 1 分；一分钟仰卧起坐（女）：超过 56 次后每多 1 次加 1 分。1000 米（男）：比 3'17" 每快 4" 加 1 分（快 20" 加 5、23" 加 6、26" 加 7、29" 加 8、32" 加 9、35" 加 10）；800 米（女）：比 3'18" 每快 5" 加 1 分，最多快 50"。</p>
+      <p>引体向上（男）：超过 19 个后每多 1 个加 1 分；一分钟仰卧起坐（女）：超过 56 次后，多做 2、4、6、7、8、9、10、11、12、13 次分别加 1–10 分。1000 米（男）：比 3'17" 每快 4" 加 1 分（快 20" 加 5、23" 加 6、26" 加 7、29" 加 8、32" 加 9、35" 加 10）；800 米（女）：比 3'18" 每快 5" 加 1 分，最多快 50"。</p>
     </details>
 
     <h3>三、专项素质考核（表 2-3，三项各 10 分）</h3>
@@ -537,11 +565,11 @@ footer.foot .author { color: var(--ink-2); }
     <h3>四、课外体育活动（15 分）</h3>
     <p>有效跑步：每次男 ≥2 km、女 ≥1.5 km，配速 3'30"—7'30"/km，步频 90-250 步/分；每天最多记 1 次、最多 5 km；跑步时段 6:00-22:00（9月21日起，12月27日止）。学期有效跑步 ≥40 次得基础分 10 分；未满足则基础分 0 分且体育课不及格。</p>
     <p>自选分（表 2-1，男超 80 km / 女超 60 km 起算，按表足额计，超出封顶不再加）：</p>
-    <table class="mini"><tr><th>加分</th><th>0.5</th><th>1</th><th>1.5</th><th>2</th><th>2.5</th><th>3</th><th>3.5</th><th>4</th><th>4.5</th><th>5</th></tr>
+    <div class="miles"><table class="mini"><tr><th>加分</th><th>0.5</th><th>1</th><th>1.5</th><th>2</th><th>2.5</th><th>3</th><th>3.5</th><th>4</th><th>4.5</th><th>5</th></tr>
       <tr><td>男（km）</td><td>85</td><td>90</td><td>95</td><td>100</td><td>105</td><td>110</td><td>115</td><td>120</td><td>125</td><td>130</td></tr>
       <tr><td>女（km）</td><td>65</td><td>70</td><td>75</td><td>80</td><td>85</td><td>90</td><td>95</td><td>100</td><td>105</td><td>110</td></tr>
-    </table>
-    <p>体育竞赛：参加校内体育比赛（体育教学部/校团委/联合主办）得 2 分；代表学校参加全国或首都高校比赛得 3 分；同一项目按最高层次计分，同一运动会只计最高一个小项。报名未参赛不予统计。</p>
+    </table></div>
+    <p>体育竞赛：参加校内体育比赛（体育教学部/校团委/联合主办）得 2 分；代表学校参加全国或首都高校比赛得 3 分；同一项目按最高层次计分，同一运动会只计最高一个小项。北京市大学生体育协会技能等级赛达 7 级及以上计 3 分。报名未参赛不予统计。</p>
 
     <h3>五、课堂表现评分（表 2-1，共 5 分）</h3>
     <p>有团队协作的精神，有集体荣誉感；能拼搏进取，超越自我；能吃苦耐劳；能正确面对成功与失败；能遵守规则，做到诚信自律。每项 A=1 分、B=0.5 分、C=0 分。</p>
@@ -553,6 +581,7 @@ footer.foot .author { color: var(--ink-2); }
   </footer>
 </div>
 
+<nav id="quick"><a href="#summary" id="quickScore">查看明细</a><button id="findGap" type="button">补填</button></nav>
 <script>
 "use strict";
 
@@ -609,20 +638,9 @@ const MILE_BONUS = {
   female: [[5,110],[4.5,105],[4,100],[3.5,95],[3,90],[2.5,85],[2,80],[1.5,75],[1,70],[0.5,65]]
 };
 // 参考档位（占位提示 & 一键填入）
-const TIERS = {
-  male: {
-    "100": { vital: 5040, run50: 6.7,  sitreach: 24.9, jump: 273, pullup: 19, endu: [3, 17] },
-    "90":  { vital: 4800, run50: 6.9,  sitreach: 21.3, jump: 263, pullup: 17, endu: [3, 27] },
-    "80":  { vital: 4300, run50: 7.1,  sitreach: 17.7, jump: 248, pullup: 15, endu: [3, 42] },
-    "60":  { vital: 3100, run50: 9.1,  sitreach: 3.7,  jump: 208, pullup: 10, endu: [4, 32] }
-  },
-  female: {
-    "100": { vital: 3400, run50: 7.5,  sitreach: 25.8, jump: 207, pullup: 56, endu: [3, 18] },
-    "90":  { vital: 3300, run50: 7.7,  sitreach: 22.2, jump: 195, pullup: 52, endu: [3, 30] },
-    "80":  { vital: 3000, run50: 8.3,  sitreach: 19.0, jump: 181, pullup: 46, endu: [3, 44] },
-    "60":  { vital: 2000, run50: 10.3, sitreach: 6.0,  jump: 151, pullup: 26, endu: [4, 34] }
-  }
-};
+function atScore(table, target) {
+  return table.find(([score]) => score === target)[1];
+}
 const WEIGHTS = [0.15, 0.15, 0.20, 0.10, 0.10, 0.10, 0.20];
 
 /* ================= 工具 ================= */
@@ -639,8 +657,30 @@ function loScore(table, v) {
 }
 // 空值兜底（不用 ?? ，避免旧版内核语法报错导致整页脚本失效）
 function nn(v, d) { return (v === null || v === undefined) ? d : v; }
-function num(id) {
+// 先校验原始值，再查表。负数仅用于允许负值的项目。
+function validateInputs(root) {
+  const inputs = [...root.querySelectorAll('input[type=number]')];
+  inputs.forEach(el => {
+    const key = el.id;
+    const positive = key === 'run50';
+    const negativeOK = key === 'sitreach';
+    const bad = !el.validity.valid || (el.value !== '' &&
+      (positive ? el.valueAsNumber <= 0 : !negativeOK && el.valueAsNumber < 0));
+    el.setAttribute('aria-invalid', String(bad));
+  });
+  root.querySelectorAll('.timebox').forEach(box => {
+    const pair = [...box.querySelectorAll('input')];
+    if (pair.some(e => e.getAttribute('aria-invalid') === 'true') ||
+        (pair.some(e => e.value !== '') && pair.every(e => +e.value === 0))) {
+      pair.forEach(e => e.setAttribute('aria-invalid','true'));
+    }
+  });
+  return inputs.some(e => e.getAttribute('aria-invalid') === 'true');
+}
+const invalidTip = '请修正标红的成绩。计时须大于零，秒栏为 0–59，次数为非负整数。';
+function num(id){
   const el = $(id);
+  if (el && el.getAttribute('aria-invalid') === 'true') return null;
   if (!el || String(el.value).trim() === "") return null;
   const v = parseFloat(el.value);
   return Number.isNaN(v) ? null : v;
@@ -661,7 +701,13 @@ function gradeOf(t) {
 /* ================= 状态 ================= */
 let gender = "male";
 let thirdType = "pullup";
-const SAVE_KEY = "pe-score-calc-v1";
+const SAVE_KEY = "pe-score-calc-2026-autumn";
+const thirdDrafts = {};
+const physicalDrafts = {};
+const physicalIds = ["vital","jump","run50","sitreach","pullup","enduMin","enduSec"];
+function rememberThird(){
+  thirdDrafts[thirdType] = Object.fromEntries([...$("thirdInput").querySelectorAll("input")].map(el=>[el.id,el.value]));
+}
 const BX_ITEMS = ["有团队协作的精神，有集体荣誉感","能拼搏进取，超越自我","能吃苦耐劳","能正确面对成功与失败","能遵守规则，做到诚信自律"];
 
 /* ================= 动态表单 ================= */
@@ -679,11 +725,12 @@ function buildThird() {
   const box = $("thirdChoice");
   box.innerHTML = opts.map(([v, t]) =>
     `<label data-v="${v}" class="${v === thirdType ? "on" : ""}"><input type="radio" name="third" value="${v}" ${v === thirdType ? "checked" : ""}>${t}</label>`).join("");
-  box.querySelectorAll("label").forEach(l => l.addEventListener("click", () => {
-    thirdType = l.dataset.v;
-    box.querySelectorAll("label").forEach(x => x.classList.toggle("on", x === l));
-    renderThirdInput(); updatePlaceholders(); calc(); save();
-  }));
+  box.onchange = e => {
+    if (e.target.value === thirdType) return;
+    rememberThird();
+    thirdType = e.target.value;
+    buildThird(); updatePlaceholders(); calc(); save();
+  };
   renderThirdInput();
 }
 function renderThirdInput() {
@@ -701,6 +748,8 @@ function renderThirdInput() {
       <div class="field"><label for="sideL">左侧保持（秒）</label><input type="number" id="sideL" min="0" max="600" step="1" placeholder="40"></div>
       <div class="field"><label for="sideR">右侧保持（秒）</label><input type="number" id="sideR" min="0" max="600" step="1" placeholder="40"></div></div>`;
   }
+  for (const el of box.querySelectorAll("input")) el.value = thirdDrafts[thirdType]?.[el.id] || "";
+  $("womenNote").hidden = gender !== "female";
 }
 function readThird() {
   if (thirdType === "pullup" || thirdType === "pushup") {
@@ -722,6 +771,13 @@ function readThird() {
 
 /* ================= 性别 ================= */
 function setGender(g) {
+  if (!restoring) {
+    if (g === gender) return;
+    restoreSample();
+    rememberThird();
+    physicalDrafts[gender] = Object.fromEntries(physicalIds.map(id => [id,$(id).value]));
+    for (const id of physicalIds) $(id).value = physicalDrafts[g]?.[id] || "";
+  }
   gender = g;
   document.querySelectorAll("#genderPills button").forEach(b => b.classList.toggle("active", b.dataset.g === g));
   $("pullupLabel").textContent = g === "male" ? "引体向上（个）" : "一分钟仰卧起坐（次）";
@@ -733,7 +789,14 @@ document.querySelectorAll("#genderPills button").forEach(b =>
 
 /* ================= 参考档位 ================= */
 function tierData() {
-  return TIERS[gender][$("tierSel").value];
+  const score = +$("tierSel").value;
+  const time = atScore(LO.endurance[gender],score);
+  return {
+    vital: atScore(HI.vital[gender],score), run50: atScore(LO.run50[gender],score),
+    sitreach: atScore(HI.sitreach[gender],score), jump: atScore(HI.jump[gender],score),
+    pullup: atScore(gender === "male" ? HI.pullup : HI.situp,score),
+    endu: [Math.floor(time/60),time%60]
+  };
 }
 function updatePlaceholders() {
   const t = tierData();
@@ -766,7 +829,15 @@ function thirdTip(d, t) {
 }
 $("tierSel").addEventListener("change", () => { updatePlaceholders(); save(); });
 $("spTierSel").addEventListener("change", () => { updatePlaceholders(); save(); });
+$("fillEndurance").onclick = () => {
+  beginSample();
+  const seconds = spTierData().endu;
+  $("enduMin").value = Math.floor(seconds/60);
+  $("enduSec").value = seconds%60;
+  calc();
+};
 $("fillSpTierBtn").addEventListener("click", () => {
+  beginSample();
   const st = spTierData();
   $("squatL").value = st.squat;
   $("squatR").value = st.squat;
@@ -784,6 +855,7 @@ $("fillSpTierBtn").addEventListener("click", () => {
   calc(); save();
 });
 $("fillTierBtn").addEventListener("click", () => {
+  beginSample();
   const t = tierData();
   $("vital").value = t.vital;
   $("run50").value = t.run50;
@@ -799,13 +871,16 @@ $("fillTierBtn").addEventListener("click", () => {
 function calc() {
   const g = gender;
   const warnings = [];
+  const invalid = validateInputs(document);
+  if (invalid) warnings.push(invalidTip);
   const failReasons = [];
 
   /* ① 思政 15 */
   const kuang = num("kuang") || 0, bing = num("bing") || 0, chidao = num("chidao") || 0;
-  const kaoqin = Math.max(0, 10 - kuang * 3 - bing * 1 - chidao * 0.5);
+  const kaoqin = 10 - kuang * 3 - bing - chidao * 0.5;
   let biaoxian = 0;
   document.querySelectorAll("[data-bx]").forEach(s => { biaoxian += parseFloat(s.value); });
+  if (kaoqin < 0) warnings.push("考勤扣分超过 10 分，超出部分继续倒扣。");
   const s1 = round1(kaoqin + biaoxian);
   if ($("queke13").checked) failReasons.push("缺课达到三分之一及以上");
 
@@ -832,7 +907,6 @@ function calc() {
   const enduMin = num("enduMin"), enduSecPart = num("enduSec");
   const enduSec = (enduMin != null || enduSecPart != null) ? (enduMin || 0) * 60 + (enduSecPart || 0) : null;
   const enduScore = loScore(LO.endurance[g], enduSec);
-  if (enduSecPart != null && enduSecPart > 59) warnings.push("耐力跑秒数应小于 60 秒，请检查输入");
 
   // 附加分
   let bonus = 0;
@@ -840,7 +914,9 @@ function calc() {
   const reps = num("pullup");
   const repFull = g === "male" ? 19 : 56;
   if (reps != null && reps > repFull) {
-    const b = Math.min(10, reps - repFull);
+    const extraReps = reps - repFull;
+    const b = g === "male" ? Math.min(10, extraReps)
+      : [2,4,6,7,8,9,10,11,12,13].filter(step => extraReps >= step).length;
     bonus += b; bonusParts.push((g === "male" ? "引体向上" : "仰卧起坐") + " +" + b);
   }
   if (enduSec != null) {
@@ -871,7 +947,7 @@ function calc() {
   const fitStd = anyFilled ? round1(stdSum) : null;
   const fitTotal = fitStd == null ? null : Math.min(120, round1(fitStd + bonus));
   const fitCourse = fitTotal == null ? null : round1(Math.min(100, fitTotal) * 0.3);
-  if (fitTotal != null && fitTotal < 60) failReasons.push("身体综合测试 " + fitTotal + " 分（< 60）");
+  if (hasAll && fitTotal < 60) failReasons.push("身体综合测试 " + fitTotal + " 分（< 60）");
 
   /* ④ 专项 30 */
   const spEnduScore = loScore(SP_ENDU, enduSec);
@@ -881,7 +957,7 @@ function calc() {
     squatScore = (sqL == null ? 0 : (hiScore(SP_SQUAT, sqL) || 0)) + (sqR == null ? 0 : (hiScore(SP_SQUAT, sqR) || 0));
   }
   const third = readThird();
-  const spDone = [spEnduScore, squatScore, third.score].filter(x => x != null).length;
+  const paired = thirdType !== "sidebridge" || (num("sideL") != null && num("sideR") != null);
   const s4 = round1((spEnduScore || 0) + (squatScore || 0) + (third.score || 0));
 
   /* ⑤ 课外 15 */
@@ -895,14 +971,23 @@ function calc() {
   const s5 = base == null ? null : round1(base + extra);
 
   /* 数据完整性提示 */
-  const touched = anyFilled || runCount != null || mileage != null || sqL != null || sqR != null
-    || third.score != null || spEnduScore != null || kuang > 0 || bing > 0 || chidao > 0;
-  if (touched && (spDone < 3 || !hasAll)) warnings.push("未填写完整数据，仅按已填项计算");
+  const missing = ["theory","height","weight","vital","run50","sitreach","jump","pullup","squatL","squatR","runCount"];
+  if (enduSec == null) missing.push("enduMin");
+  if (thirdType === "sidebridge") missing.push("sideL","sideR");
+  else if (third.score == null) missing.push(thirdType === "bridge" ? "thirdMin" : "thirdNum");
+  const gaps = missing.filter(id => num(id) == null);
+  const complete = !invalid && !gaps.length && paired && hasAll;
+  if (gaps.length) warnings.push("缺 " + gaps.length + " 项，仅暂计已填成绩。里程未填时只计竞赛加分。");
+  $("findGap").hidden = complete;
+  $("findGap").onclick = () => {
+    const input = document.querySelector('[aria-invalid=true]') || $(gaps[0]);
+    if (input) { input.focus(); input.scrollIntoView({block:"center"}); }
+  };
 
   /* 汇总 */
   const s3 = fitCourse == null ? 0 : fitCourse;
   const total = round1(s1 + s2 + s3 + s4 + (s5 || 0));
-  const isFail = failReasons.length > 0 || (touched && total < 60);
+  const isFail = failReasons.length > 0 || (complete && total < 60);
 
   /* ===== 渲染 ===== */
   $("totalScore").textContent = total.toFixed(1);
@@ -912,9 +997,12 @@ function calc() {
   bar.style.background = total >= 80 ? "var(--ok)" : total >= 60 ? "var(--warn)" : "var(--bad)";
 
   const tag = $("gradeTag");
-  if (!touched) { tag.textContent = "未填写"; tag.className = "grade-tag g-fail"; }
-  else if (isFail) { tag.textContent = "不及格"; tag.className = "grade-tag g-fail-red"; }
-  else { const gr = gradeOf(total); tag.textContent = gr.text; tag.className = "grade-tag " + gr.cls; }
+  const grade = gradeOf(total);
+  tag.textContent = isFail ? "不及格" : complete ? grade.text : "暂计";
+  tag.className = "grade-tag " + (isFail ? "g-fail-red" : complete ? grade.cls : "g-fail");
+  $("quickScore").textContent = (sample ? "示例 · " : "") + total.toFixed(1) + " · " + tag.textContent + "　查看明细";
+  if (isFail) bar.style.background = "var(--bad)";
+  else if (!complete) bar.style.background = "var(--brand)";
 
   $("r1").textContent = s1.toFixed(1) + " / 15";
   $("r2").textContent = s2.toFixed(1) + " / 10";
@@ -927,7 +1015,7 @@ function calc() {
      <td class="num ${p.score != null && p.score < 60 ? "low" : ""}">${p.score == null ? "—" : p.score}</td></tr>`).join("");
   $("fitStd").textContent = fitStd == null ? "—" : fitStd + " 分";
   $("fitBonus").textContent = bonus ? "+" + bonus + " 分（" + bonusParts.join("，") + "）" : "—";
-  $("fitTotal").textContent = fitTotal == null ? "—" : fitTotal + " 分" + (fitTotal >= 90 ? "（优秀）" : fitTotal >= 80 ? "（良好）" : fitTotal >= 60 ? "（及格）" : "（不及格）");
+  $("fitTotal").textContent = fitTotal == null ? "—" : fitTotal + " 分" + (!hasAll ? "（暂计）" : fitTotal >= 90 ? "（优秀）" : fitTotal >= 80 ? "（良好）" : fitTotal >= 60 ? "（及格）" : "（不及格）");
   $("fitCourse").textContent = fitCourse == null ? "—" : fitCourse.toFixed(1) + " 分";
 
   const spRows = [
@@ -954,22 +1042,69 @@ function calc() {
 
 /* ================= 保存 / 恢复 / 清空 ================= */
 let restoring = false;   // 恢复过程中禁止回写，避免覆盖已有存档
-function save() {
-  if (restoring) return;
+let sample = null;
+function beginSample() {
+  if (!sample) sample = captureDraft();
+  $("undoSample").hidden = false;
+}
+function restoreSample() {
+  if (!sample) return;
+  const draft = sample;
+  sample = null;
+  $("undoSample").hidden = true;
+  restoreDraft(draft);
+}
+$("undoSample").onclick = restoreSample;
+function storageKey() { return SAVE_KEY + "-private"; }
+function syncPrivacy() {
   try {
-    const data = { gender, thirdType, tier: $("tierSel").value, queke13: $("queke13").checked, vals: {}, bx: [] };
-    document.querySelectorAll("input[id], select[id]").forEach(el => {
-      data.vals[el.id] = el.type === "checkbox" ? el.checked : el.value;
-    });
-    document.querySelectorAll("[data-bx]").forEach(s => data.bx.push(s.value));
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-  } catch (e) { /* 隐私模式下忽略 */ }
+    if ($("remember").checked) {
+      localStorage.removeItem(storageKey());
+      $("saveNote").textContent = "";
+      save();
+    } else {
+      localStorage.removeItem(SAVE_KEY);
+      localStorage.removeItem("pe-score-calc-v1");
+      localStorage.setItem(storageKey(), "1");
+      $("saveNote").textContent = "仅本次打开有效";
+    }
+  } catch { $("saveNote").textContent = "本机存储不可用"; }
 }
+try { $("remember").checked = !localStorage.getItem(storageKey()); } catch {}
+$("remember").onchange = syncPrivacy;
+$("erase").onclick = () => {
+  if (!confirm("清除本页全部成绩和本机记录？")) return;
+  $("remember").checked = false;
+  syncPrivacy();
+  location.reload();
+};
+function canSave() { return !sample && $("remember").checked; }
+function captureDraft() {
+  rememberThird();
+  const vals = {};
+  document.querySelectorAll(".layout input[id], .layout select[id]").forEach(el => {
+    vals[el.id] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  const bx = [...document.querySelectorAll("[data-bx]")].map(s => s.value);
+  return JSON.parse(JSON.stringify({gender,thirdType,tier:$("tierSel").value,queke13:$("queke13").checked,vals,bx,thirdDrafts,physicalDrafts}));
+}
+function save() {
+  if (restoring || !canSave()) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(captureDraft())); }
+  catch { $("saveNote").textContent = "本机存储不可用"; }
+}
+function restoreDraft(data) { restore(data); calc(); }
 function load() {
-  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { return null; }
+  try {
+    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem("pe-score-calc-v1");
+    if (raw) { localStorage.setItem(SAVE_KEY,raw); localStorage.removeItem("pe-score-calc-v1"); }
+    return JSON.parse(raw || "null");
+  } catch (e) { return null; }
 }
-function restore() {
-  const d = load();
+function restore(d = load()) {
+  for (const obj of [thirdDrafts, physicalDrafts]) Object.keys(obj).forEach(k=>delete obj[k]);
+  Object.assign(thirdDrafts,d?.thirdDrafts);
+  Object.assign(physicalDrafts,d?.physicalDrafts);
   if (!d) return;
   restoring = true;
   gender = d.gender === "female" ? "female" : "male";
@@ -1015,7 +1150,7 @@ document.querySelectorAll(".part-reset").forEach(btn => {
     const fn = PART_RESET[btn.dataset.part];
     if (!fn) return;
     fn(); calc(); save();
-    const old = btn.textContent;
+    const old = "重置";
     btn.textContent = "已重置";
     btn.classList.add("done");
     clearTimeout(btn._t);
@@ -1026,8 +1161,8 @@ document.querySelectorAll(".part-reset").forEach(btn => {
 /* ================= 启动 ================= */
 buildBiaoxian();
 buildThird();
-document.addEventListener("input", () => { calc(); save(); });
-document.addEventListener("change", () => { calc(); save(); });
+document.addEventListener("input", e => { if(e.target.type==="number"){calc(); save();} });
+document.addEventListener("change", e => { if(e.target.type!=="number"){calc(); save();} });
 restore();
 updatePlaceholders();
 calc();
