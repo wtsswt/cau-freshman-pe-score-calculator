@@ -868,6 +868,22 @@ $("fillTierBtn").addEventListener("click", () => {
 });
 
 /* ================= 计算 ================= */
+function missingFields(enduSec, thirdScore) {
+  const missing = ["theory","height","weight","vital","run50","sitreach","jump","pullup","squatL","squatR","runCount"];
+  if (enduSec == null) missing.push("enduMin");
+  if (thirdType === "sidebridge") missing.push("sideL","sideR");
+  else if (thirdScore == null) missing.push(thirdType === "bridge" ? "thirdMin" : "thirdNum");
+  return missing.filter(id => num(id) == null);
+}
+
+function updateGapButton(complete, gaps) {
+  $("findGap").hidden = complete;
+  $("findGap").onclick = () => {
+    const input = document.querySelector('[aria-invalid=true]') || $(gaps[0]);
+    if (input) { input.focus(); input.scrollIntoView({block:"center"}); }
+  };
+}
+
 function calc() {
   const g = gender;
   const warnings = [];
@@ -971,18 +987,10 @@ function calc() {
   const s5 = base == null ? null : round1(base + extra);
 
   /* 数据完整性提示 */
-  const missing = ["theory","height","weight","vital","run50","sitreach","jump","pullup","squatL","squatR","runCount"];
-  if (enduSec == null) missing.push("enduMin");
-  if (thirdType === "sidebridge") missing.push("sideL","sideR");
-  else if (third.score == null) missing.push(thirdType === "bridge" ? "thirdMin" : "thirdNum");
-  const gaps = missing.filter(id => num(id) == null);
+  const gaps = missingFields(enduSec, third.score);
   const complete = !invalid && !gaps.length && paired && hasAll;
   if (gaps.length) warnings.push("缺 " + gaps.length + " 项，仅暂计已填成绩。里程未填时只计竞赛加分。");
-  $("findGap").hidden = complete;
-  $("findGap").onclick = () => {
-    const input = document.querySelector('[aria-invalid=true]') || $(gaps[0]);
-    if (input) { input.focus(); input.scrollIntoView({block:"center"}); }
-  };
+  updateGapButton(complete, gaps);
 
   /* 汇总 */
   const s3 = fitCourse == null ? 0 : fitCourse;
@@ -1010,7 +1018,7 @@ function calc() {
   $("r4").textContent = s4.toFixed(1) + " / 30";
   $("r5").textContent = s5 == null ? "—" : s5.toFixed(1) + " / 15";
 
-  $("fitDetail").innerHTML = parts.map((p, i) =>
+  $("fitDetail").innerHTML = parts.map(p =>
     `<tr><td>${p.name}（${p.raw}）</td><td>${Math.round(p.w * 100)}%</td>
      <td class="num ${p.score != null && p.score < 60 ? "low" : ""}">${p.score == null ? "—" : p.score}</td></tr>`).join("");
   $("fitStd").textContent = fitStd == null ? "—" : fitStd + " 分";
@@ -1095,12 +1103,25 @@ function save() {
 }
 function restoreDraft(data) { restore(data); calc(); }
 function load() {
+  const legacyKey = "pe-score-calc-v1";
   try {
-    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem("pe-score-calc-v1");
-    if (raw) { localStorage.setItem(SAVE_KEY,raw); localStorage.removeItem("pe-score-calc-v1"); }
-    return JSON.parse(raw || "null");
-  } catch (e) { return null; }
+    const current = localStorage.getItem(SAVE_KEY);
+    if (current !== null) return JSON.parse(current);
+    const legacy = localStorage.getItem(legacyKey);
+    if (!legacy) return null;
+    const draft = JSON.parse(legacy);
+    try {
+      localStorage.setItem(SAVE_KEY, legacy);
+      localStorage.removeItem(legacyKey);
+    } catch {
+      // 存储空间不足时，旧记录仍可用于本次计算。
+    }
+    return draft;
+  } catch {
+    return null;
+  }
 }
+
 function restore(d = load()) {
   for (const obj of [thirdDrafts, physicalDrafts]) Object.keys(obj).forEach(k=>delete obj[k]);
   Object.assign(thirdDrafts,d?.thirdDrafts);
@@ -1173,7 +1194,7 @@ window.__PE_OK = true;
 (function () {
   function warn() {
     if (window.__PE_OK) return;
-    var box = document.createElement("div");
+    const box = document.createElement("div");
     box.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:9999;background:#fef2f2;border-bottom:1px solid #fecaca;color:#b91c1c;font:13px/1.6 -apple-system,'PingFang SC',sans-serif;padding:10px 14px;text-align:center";
     box.textContent = "当前打开方式未能运行本页脚本，按钮、档位和成绩计算都无法使用。请改用系统浏览器（Safari / Chrome / Edge）打开本文件，不要在聊天软件的预览窗口中查看。";
     if (document.body) document.body.appendChild(box);
